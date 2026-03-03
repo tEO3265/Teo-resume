@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEO</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f4f0;
+    color: #111;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+    padding: 80px 48px;
+    max-width: 780px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 400;
+    color: #111;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    min-height: 38px;
+  }
+
+  .subtitle {
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 40px;
+    min-height: 24px;
+  }
+
+  .bio {
+    color: #111;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 52px;
+    max-width: 620px;
+    min-height: 28px;
+  }
+
+  /* cursor blink */
+  .cursor::after {
+    content: '|';
+    color: #111;
+    animation: blink 0.7s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* LINK LIST */
+  .link-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .link-item {
+    display: flex;
+    align-items: baseline;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .link-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .link-label {
+    color: #111;
+    font-size: 14px;
+    min-width: 180px;
+  }
+
+  .link-dash {
+    color: #ccc;
+    margin: 0 10px;
+  }
+
+  .link-desc {
+    color: #aaa;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .link-item:hover .link-desc { color: #555; }
+
+  /* BACK BUTTON */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #bbb;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 400;
+    margin-bottom: 52px;
+    transition: color 0.2s;
+    padding: 0;
+  }
+
+  .back-btn:hover { color: #555; }
+
+  /* PAGE TITLE */
+  .page-title {
+    font-size: 18px;
+    color: #111;
+    font-weight: 400;
+    margin-bottom: 40px;
+    min-height: 28px;
+  }
+
+  /* EXPERIENCE */
+  .exp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .exp-item { opacity: 0; transform: translateY(4px); transition: opacity 0.35s, transform 0.35s; }
+  .exp-item.visible { opacity: 1; transform: translateY(0); }
+
+  .exp-role { color: #111; font-size: 14px; }
+  .exp-company { color: #888; font-size: 13px; margin-top: 3px; line-height: 1.6; }
+
+  /* SKILLS */
+  .skill-list { display: flex; flex-direction: column; gap: 18px; }
+
+  .skill-item-wrap { opacity: 0; transform: translateY(4px); transition: opacity 0.35s, transform 0.35s; }
+  .skill-item-wrap.visible { opacity: 1; transform: translateY(0); }
+
+  .skill-row { display: flex; align-items: baseline; font-size: 14px; }
+  .skill-bullet { color: #ccc; margin-right: 14px; flex-shrink: 0; }
+  .skill-text { color: #111; }
+  .skill-sub { color: #999; font-size: 13px; margin-top: 4px; margin-left: 28px; line-height: 1.7; }
+
+  /* ACHIEVEMENTS */
+  .achieve-list { display: flex; flex-direction: column; gap: 28px; }
+
+  .achieve-item {
+    border-left: 1px solid #ddd;
+    padding-left: 20px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.35s, transform 0.35s;
+  }
+  .achieve-item.visible { opacity: 1; transform: translateY(0); }
+
+  .achieve-title { color: #111; font-size: 14px; margin-bottom: 6px; }
+  .achieve-desc { color: #888; font-size: 13px; line-height: 1.8; }
+
+  footer { margin-top: 80px; color: #ccc; font-size: 12px; opacity: 0; transition: opacity 0.5s; }
+  footer.visible { opacity: 1; }
+
+  @media (max-width: 600px) {
+    body { padding: 48px 24px; }
+    .link-label { min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <h1 id="tw-name"></h1>
+    <div class="subtitle" id="tw-subtitle"></div>
+    <div class="bio" id="tw-bio"></div>
+    <div class="link-list" id="link-list">
+      <span class="link-item" onclick="showPage('page-experience')">
+        <span class="link-label">work experience</span>
+        <span class="link-dash">—</span>
+        <span class="link-desc">where i've been</span>
+      </span>
+      <span class="link-item" onclick="showPage('page-skills')">
+        <span class="link-label">what i can offer</span>
+        <span class="link-dash">—</span>
+        <span class="link-desc">my capabilities</span>
+      </span>
+      <span class="link-item" onclick="showPage('page-achievements')">
+        <span class="link-label">achievements</span>
+        <span class="link-dash">—</span>
+        <span class="link-desc">what i've done</span>
+      </span>
+      <a class="link-item" href="https://x.com/Teelacream1" target="_blank">
+        <span class="link-label">x / twitter</span>
+        <span class="link-dash">—</span>
+        <span class="link-desc">@Teelacream1</span>
+      </a>
+      <a class="link-item" href="mailto:teocrypt25@gmail.com">
+        <span class="link-label">email</span>
+        <span class="link-dash">—</span>
+        <span class="link-desc">teocrypt25@gmail.com</span>
+      </a>
+    </div>
+    <footer id="footer-home">teo · 2025</footer>
+  </div>
+
+  <!-- WORK EXPERIENCE -->
+  <div class="page" id="page-experience">
+    <button class="back-btn" onclick="showPage('page-home')">← back</button>
+    <div class="page-title" id="tw-exp-title"></div>
+    <div class="exp-list">
+      <div class="exp-item">
+        <div class="exp-role">community & brand ambassador</div>
+        <div class="exp-company">XBorg, Metacade, Jupiter</div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-role">gaming ambassador</div>
+        <div class="exp-company">Kronicles, Blast Royale — with brand deals across Avax, Game7, Fableborne, and numerous other gaming projects</div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-role">community manager & growth</div>
+        <div class="exp-company">SushiSwap, Azra Games, Fetch.AI, Phala Network</div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-role">ghostwriter</div>
+        <div class="exp-company">multiple clients across DeFi, AI, and Gaming verticals</div>
+      </div>
+    </div>
+    <footer id="footer-exp">teo · 2025</footer>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="page" id="page-skills">
+    <button class="back-btn" onclick="showPage('page-home')">← back</button>
+    <div class="page-title" id="tw-skills-title"></div>
+    <div class="skill-list">
+      <div class="skill-item-wrap">
+        <div class="skill-row"><span class="skill-bullet">—</span><span class="skill-text">community growth</span></div>
+        <div class="skill-sub">building and scaling engaged web3 communities from the ground up — across Discord, Telegram, and X</div>
+      </div>
+      <div class="skill-item-wrap">
+        <div class="skill-row"><span class="skill-bullet">—</span><span class="skill-text">social media management</span></div>
+        <div class="skill-sub">running brand presence, content scheduling, and audience engagement across all major platforms</div>
+      </div>
+      <div class="skill-item-wrap">
+        <div class="skill-row"><span class="skill-bullet">—</span><span class="skill-text">collaboration management</span></div>
+        <div class="skill-sub">coordinating between teams, agencies, KOLs, and partners to execute seamless campaigns</div>
+      </div>
+      <div class="skill-item-wrap">
+        <div class="skill-row"><span class="skill-bullet">—</span><span class="skill-text">ghostwriting</span></div>
+        <div class="skill-sub">threads, long-form content, and newsletters — crafted for founders, protocols, and KOLs in the space</div>
+      </div>
+      <div class="skill-item-wrap">
+        <div class="skill-row"><span class="skill-bullet">—</span><span class="skill-text">content strategy & deal securing</span></div>
+        <div class="skill-sub">identifying opportunities, pitching, and closing content partnerships with top crypto marketing agencies</div>
+      </div>
+    </div>
+    <footer id="footer-skills">teo · 2025</footer>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="page" id="page-achievements">
+    <button class="back-btn" onclick="showPage('page-home')">← back</button>
+    <div class="page-title" id="tw-achieve-title"></div>
+    <div class="achieve-list">
+      <div class="achieve-item">
+        <div class="achieve-title">multi-sector content deals</div>
+        <div class="achieve-desc">secured and managed content partnerships with leading crypto marketing agencies including AP Collective, Surgence, Inferno Labs, and Jigen Labs — spanning DeFi, AI, Gaming, and NFT verticals.</div>
+      </div>
+      <div class="achieve-item">
+        <div class="achieve-title">community scaling</div>
+        <div class="achieve-desc">grew and moderated high-retention web3 communities for top-tier protocols — hosting AMAs, community events, and onboarding campaigns that consistently brought new users into the ecosystem and kept existing members engaged.</div>
+      </div>
+      <div class="achieve-item">
+        <div class="achieve-title">cross-chain marketing campaigns</div>
+        <div class="achieve-desc">led end-to-end marketing campaigns across DeFi, AI, and GameFi ecosystems, coordinating with global teams, influencers, and ecosystem partners to drive visibility and adoption.</div>
+      </div>
+      <div class="achieve-item">
+        <div class="achieve-title">ghostwriting for founders & KOLs</div>
+        <div class="achieve-desc">consistently produced high-performing crypto content — viral threads, newsletters, and long-form pieces — that built authority and grew audiences for clients across the space.</div>
+      </div>
+    </div>
+    <footer id="footer-achieve">teo · 2025</footer>
+  </div>
+
+<script>
+  // --- TYPEWRITER ---
+  function typeInto(elId, text, speed, done) {
+    const el = document.getElementById(elId);
+    if (!el) { if (done) done(); return; }
+    el.textContent = '';
+    el.classList.add('cursor');
+    let i = 0;
+    const iv = setInterval(() => {
+      el.textContent = text.slice(0, ++i);
+      if (i === text.length) {
+        clearInterval(iv);
+        el.classList.remove('cursor');
+        setTimeout(done || (() => {}), 100);
+      }
+    }, speed);
+  }
+
+  // stagger-reveal items (exp, skills, achieve)
+  function revealItems(selector, footerId, delay) {
+    const items = document.querySelectorAll('#page-' + selector + ' .' + itemClass(selector));
+    items.forEach((el, i) => {
+      setTimeout(() => {
+        el.classList.add('visible');
+        if (i === items.length - 1) {
+          setTimeout(() => {
+            const f = document.getElementById(footerId);
+            if (f) f.classList.add('visible');
+          }, 200);
+        }
+      }, delay + i * 150);
+    });
+  }
+
+  function itemClass(page) {
+    if (page === 'experience') return 'exp-item';
+    if (page === 'skills') return 'skill-item-wrap';
+    if (page === 'achievements') return 'achieve-item';
+  }
+
+  // --- HOME SEQUENCE ---
+  function runHome() {
+    typeInto('tw-name', 'TEO', 100, () => {
+      typeInto('tw-subtitle', 'web3 marketing & community specialist', 28, () => {
+        typeInto('tw-bio', 'active across DeFi, AI, Gaming and NFTs. secured content deals with countless marketing agencies in crypto. building communities, managing collaborations, and ghostwriting for founders and protocols.', 16, () => {
+          const links = document.querySelectorAll('#link-list .link-item');
+          links.forEach((el, i) => {
+            setTimeout(() => {
+              el.classList.add('visible');
+              if (i === links.length - 1) {
+                setTimeout(() => document.getElementById('footer-home').classList.add('visible'), 200);
+              }
+            }, i * 120);
+          });
+        });
+      });
+    });
+  }
+
+  // --- PAGE NAV ---
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => {
+      p.classList.remove('active');
+    });
+
+    const target = document.getElementById(id);
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+
+    // reset inner items
+    target.querySelectorAll('.exp-item, .skill-item-wrap, .achieve-item').forEach(el => el.classList.remove('visible'));
+    const footer = target.querySelector('footer');
+    if (footer) footer.classList.remove('visible');
+
+    if (id === 'page-experience') {
+      typeInto('tw-exp-title', 'work experience', 55, () => revealItems('experience', 'footer-exp', 0));
+    } else if (id === 'page-skills') {
+      typeInto('tw-skills-title', 'what i can offer', 55, () => revealItems('skills', 'footer-skills', 0));
+    } else if (id === 'page-achievements') {
+      typeInto('tw-achieve-title', 'achievements', 55, () => revealItems('achievements', 'footer-achieve', 0));
+    }
+  }
+
+  window.addEventListener('load', () => setTimeout(runHome, 300));
+</script>
+</body>
+</html>
